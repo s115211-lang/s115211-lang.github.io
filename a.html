@@ -141,5 +141,87 @@
         <h1 class="title">計時器</h1>
         <div class="display" id="time-display">00:00:00</div>
         <div class="controls">
-            <button class="btn
+            <button class="btn btn-start" id="start-btn">開始</button>
+            <button class="btn btn-pause" id="pause-btn">暫停</button>
+            <button class="btn btn-reset" id="reset-btn">重設</button>
+        </div>
+        <div class="laps-section">
+            <div class="laps-title">紀錄</div>
+            <ul class="laps-list" id="laps-list"></ul>
+        </div>
+    </div>
+
+    <script>
+        // ===== 1. 即時時鐘功能 =====
+        const currentDateEl = document.getElementById('current-date');
+        const currentTimeEl = document.getElementById('current-time');
+
+        function updateClock() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const weekday = weekdays[now.getDay()];
+
+            const hrs = String(now.getHours()).padStart(2, '0');
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            const secs = String(now.getSeconds()).padStart(2, '0');
+
+            currentDateEl.textContent = `${year}/${month}/${day} ${weekday}`;
+            currentTimeEl.textContent = `${hrs}:${mins}:${secs}`;
+        }
+
+        // 一打開網頁先執行一次，之後每秒更新
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // ===== 2. 計時器功能 =====
+        let timer = null;
+        let seconds = 0;
+        let lapCount = 0;
+
+        const timeDisplay = document.getElementById('time-display');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const lapsList = document.getElementById('laps-list');
+
+        function formatTime(totalSeconds) {
+            const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+            const secs = String(totalSeconds % 60).padStart(2, '0');
+            return `${hrs}:${mins}:${secs}`;
+        }
+
+        startBtn.addEventListener('click', () => {
+            if (timer !== null) return;
+            timer = setInterval(() => {
+                seconds++;
+                timeDisplay.textContent = formatTime(seconds);
+            }, 1000);
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            if (timer !== null) {
+                clearInterval(timer);
+                timer = null;
+
+                lapCount++;
+                const li = document.createElement('li');
+                li.innerHTML = `<span>紀錄 ${lapCount}</span><span>${formatTime(seconds)}</span>`;
+                lapsList.prepend(li);
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            clearInterval(timer);
+            timer = null;
+            seconds = 0;
+            lapCount = 0;
+            timeDisplay.textContent = '00:00:00';
+            lapsList.innerHTML = '';
+        });
+    </script>
+</body>
 </html>
