@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>計時器</title>
+    <title>時鐘與計時器</title>
     <style>
         * {
             box-sizing: border-box;
@@ -18,33 +18,62 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
+            padding: 20px;
         }
         .timer-container {
             background-color: #1e293b;
             border: 1px solid #334155;
             border-radius: 20px;
-            padding: 40px;
-            width: 90%;
+            padding: 36px 32px;
+            width: 100%;
             max-width: 420px;
             text-align: center;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
         }
+
+        /* 新增：現在時間區塊 */
+        .clock-section {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 24px;
+        }
+        .clock-label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .current-date {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            margin-bottom: 2px;
+        }
+        .current-time {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #a78bfa;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 1.5px;
+        }
+
+        /* 計時器區塊 */
         .title {
-            font-size: 1.25rem;
+            font-size: 1.15rem;
             color: #94a3b8;
             letter-spacing: 2px;
-            margin-bottom: 24px;
-            text-transform: uppercase;
+            margin-bottom: 12px;
         }
         .display {
-            font-size: 3.5rem;
+            font-size: 3.25rem;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
             background-color: #0f172a;
             border: 2px solid #334155;
             border-radius: 12px;
-            padding: 20px 10px;
-            margin-bottom: 30px;
+            padding: 18px 10px;
+            margin-bottom: 24px;
             color: #38bdf8;
             letter-spacing: 2px;
         }
@@ -69,6 +98,8 @@
         .btn-start { background-color: #10b981; color: #ffffff; }
         .btn-pause { background-color: #f59e0b; color: #ffffff; }
         .btn-reset { background-color: #ef4444; color: #ffffff; }
+
+        /* 紀錄區 */
         .laps-section {
             text-align: left;
             border-top: 1px solid #334155;
@@ -99,71 +130,16 @@
 </head>
 <body>
     <div class="timer-container">
+        <!-- 現在時間顯示區 -->
+        <div class="clock-section">
+            <div class="clock-label">現在時間</div>
+            <div class="current-date" id="current-date">----/--/--</div>
+            <div class="current-time" id="current-time">00:00:00</div>
+        </div>
+
+        <!-- 計時器顯示區 -->
         <h1 class="title">計時器</h1>
         <div class="display" id="time-display">00:00:00</div>
         <div class="controls">
-            <button class="btn btn-start" id="start-btn">開始</button>
-            <button class="btn btn-pause" id="pause-btn">暫停</button>
-            <button class="btn btn-reset" id="reset-btn">重設</button>
-        </div>
-        <div class="laps-section">
-            <div class="laps-title">紀錄</div>
-            <ul class="laps-list" id="laps-list"></ul>
-        </div>
-    </div>
-
-    <!-- JavaScript 功能 -->
-    <script>
-        let timer = null;
-        let seconds = 0;
-        let lapCount = 0;
-
-        const timeDisplay = document.getElementById('time-display');
-        const startBtn = document.getElementById('start-btn');
-        const pauseBtn = document.getElementById('pause-btn');
-        const resetBtn = document.getElementById('reset-btn');
-        const lapsList = document.getElementById('laps-list');
-
-        // 格式化時間為 時:分:秒
-        function formatTime(totalSeconds) {
-            const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
-            const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
-            const secs = String(totalSeconds % 60).padStart(2, '0');
-            return `${hrs}:${mins}:${secs}`;
-        }
-
-        // 開始計時
-        startBtn.addEventListener('click', () => {
-            if (timer !== null) return; // 避免重複點擊加速
-            timer = setInterval(() => {
-                seconds++;
-                timeDisplay.textContent = formatTime(seconds);
-            }, 1000);
-        });
-
-        // 暫停計時（並自動記錄一次時間）
-        pauseBtn.addEventListener('click', () => {
-            if (timer !== null) {
-                clearInterval(timer);
-                timer = null;
-
-                // 新增一筆紀錄到清單
-                lapCount++;
-                const li = document.createElement('li');
-                li.innerHTML = `<span>紀錄 ${lapCount}</span><span>${formatTime(seconds)}</span>`;
-                lapsList.prepend(li);
-            }
-        });
-
-        // 重設計時器與紀錄
-        resetBtn.addEventListener('click', () => {
-            clearInterval(timer);
-            timer = null;
-            seconds = 0;
-            lapCount = 0;
-            timeDisplay.textContent = '00:00:00';
-            lapsList.innerHTML = '';
-        });
-    </script>
-</body>
+            <button class="btn
 </html>
