@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>時鐘與計時器</title>
+    <title>今天吃什麼？美食轉盤</title>
     <style>
         * {
             box-sizing: border-box;
@@ -20,208 +20,336 @@
             min-height: 100vh;
             padding: 20px;
         }
-        .timer-container {
+        .container {
             background-color: #1e293b;
             border: 1px solid #334155;
-            border-radius: 20px;
-            padding: 36px 32px;
+            border-radius: 24px;
+            padding: 32px;
             width: 100%;
-            max-width: 420px;
+            max-width: 480px;
             text-align: center;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+        h1 {
+            font-size: 1.5rem;
+            color: #f8fafc;
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 24px;
         }
 
-        /* 新增：現在時間區塊 */
-        .clock-section {
+        /* 轉盤區域 */
+        .wheel-wrapper {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 24px;
+        }
+        /* 頂部指針 */
+        .pointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 14px solid transparent;
+            border-right: 14px solid transparent;
+            border-top: 26px solid #f43f5e;
+            z-index: 10;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid #334155;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 結果顯示 */
+        .result-box {
             background-color: #0f172a;
             border: 1px solid #334155;
             border-radius: 12px;
             padding: 14px;
-            margin-bottom: 24px;
-        }
-        .clock-label {
-            font-size: 0.8rem;
-            color: #94a3b8;
-            letter-spacing: 1px;
-            margin-bottom: 4px;
-        }
-        .current-date {
-            font-size: 0.9rem;
-            color: #cbd5e1;
-            margin-bottom: 2px;
-        }
-        .current-time {
-            font-size: 1.75rem;
-            font-weight: 600;
-            color: #a78bfa;
-            font-variant-numeric: tabular-nums;
-            letter-spacing: 1.5px;
+            margin-bottom: 20px;
+            min-height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #38bdf8;
         }
 
-        /* 計時器區塊 */
-        .title {
-            font-size: 1.15rem;
-            color: #94a3b8;
-            letter-spacing: 2px;
-            margin-bottom: 12px;
-        }
-        .display {
-            font-size: 3.25rem;
+        /* 按鈕 */
+        .spin-btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
             font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            background-color: #0f172a;
-            border: 2px solid #334155;
+            color: #ffffff;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
             border-radius: 12px;
-            padding: 18px 10px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
             margin-bottom: 24px;
-            color: #38bdf8;
-            letter-spacing: 2px;
         }
-        .controls {
+        .spin-btn:hover { opacity: 0.92; }
+        .spin-btn:active { transform: scale(0.97); }
+        .spin-btn:disabled {
+            background: #475569;
+            cursor: not-allowed;
+        }
+
+        /* 新增與管理清單 */
+        .input-group {
             display: flex;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 24px;
+            gap: 8px;
+            margin-bottom: 16px;
         }
-        .btn {
+        input[type="text"] {
             flex: 1;
-            padding: 12px 0;
-            font-size: 1rem;
-            font-weight: 600;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-color: #38bdf8;
+        }
+        .add-btn {
+            padding: 10px 18px;
+            background-color: #3b82f6;
+            color: white;
             border: none;
             border-radius: 8px;
+            font-weight: 600;
             cursor: pointer;
-            transition: transform 0.1s ease, opacity 0.2s ease, background-color 0.2s ease;
         }
-        .btn:hover { opacity: 0.9; }
-        .btn:active { transform: scale(0.96); }
-        .btn-start { background-color: #10b981; color: #ffffff; }
-        .btn-pause { background-color: #f59e0b; color: #ffffff; }
-        .btn-reset { background-color: #ef4444; color: #ffffff; }
+        .add-btn:hover { background-color: #2563eb; }
 
-        /* 紀錄區 */
-        .laps-section {
-            text-align: left;
-            border-top: 1px solid #334155;
-            padding-top: 20px;
-        }
-        .laps-title {
-            font-size: 0.9rem;
-            color: #94a3b8;
-            margin-bottom: 10px;
-        }
-        .laps-list {
-            list-style: none;
-            max-height: 150px;
+        .tags-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            max-height: 130px;
             overflow-y: auto;
         }
-        .laps-list li {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 12px;
+        .tag {
             background-color: #0f172a;
-            border-radius: 6px;
-            margin-bottom: 8px;
-            font-size: 0.95rem;
-            font-variant-numeric: tabular-nums;
-            color: #cbd5e1;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
+        .tag button {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .tag button:hover { color: #ef4444; }
     </style>
 </head>
 <body>
-    <div class="timer-container">
-        <!-- 現在時間顯示區 -->
-        <div class="clock-section">
-            <div class="clock-label">現在時間</div>
-            <div class="current-date" id="current-date">----/--/--</div>
-            <div class="current-time" id="current-time">00:00:00</div>
+    <div class="container">
+        <h1>今天吃什麼？</h1>
+        <p class="subtitle">交給命運來決定你的下一餐</p>
+
+        <div class="wheel-wrapper">
+            <div class="pointer"></div>
+            <canvas id="wheel" width="360" height="360"></canvas>
         </div>
 
-        <!-- 計時器顯示區 -->
-        <h1 class="title">計時器</h1>
-        <div class="display" id="time-display">00:00:00</div>
-        <div class="controls">
-            <button class="btn btn-start" id="start-btn">開始</button>
-            <button class="btn btn-pause" id="pause-btn">暫停</button>
-            <button class="btn btn-reset" id="reset-btn">重設</button>
+        <div class="result-box" id="result">準備好了嗎？按下去吧！</div>
+
+        <button class="spin-btn" id="spin-btn">開始旋轉</button>
+
+        <div class="input-group">
+            <input type="text" id="food-input" placeholder="輸入餐點（例如：拉麵）" maxlength="10">
+            <button class="add-btn" id="add-btn">新增</button>
         </div>
-        <div class="laps-section">
-            <div class="laps-title">紀錄</div>
-            <ul class="laps-list" id="laps-list"></ul>
-        </div>
+
+        <div class="tags-list" id="tags-list"></div>
     </div>
 
     <script>
-        // ===== 1. 即時時鐘功能 =====
-        const currentDateEl = document.getElementById('current-date');
-        const currentTimeEl = document.getElementById('current-time');
+        const defaultFoods = ['牛肉麵', '滷肉飯', '義大利麵', '壽司', '漢堡', '拉麵', '健康餐盒', '鍋貼'];
+        const colors = ['#f43f5e', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6'];
 
-        function updateClock() {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-            const weekday = weekdays[now.getDay()];
+        // 從 localStorage 讀取清單，沒有就用預設值
+        let foods = JSON.parse(localStorage.getItem('myFoods')) || [...defaultFoods];
 
-            const hrs = String(now.getHours()).padStart(2, '0');
-            const mins = String(now.getMinutes()).padStart(2, '0');
-            const secs = String(now.getSeconds()).padStart(2, '0');
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spin-btn');
+        const resultEl = document.getElementById('result');
+        const foodInput = document.getElementById('food-input');
+        const addBtn = document.getElementById('add-btn');
+        const tagsList = document.getElementById('tags-list');
 
-            currentDateEl.textContent = `${year}/${month}/${day} ${weekday}`;
-            currentTimeEl.textContent = `${hrs}:${mins}:${secs}`;
+        let currentAngle = 0;
+        let isSpinning = false;
+
+        function saveAndRender() {
+            localStorage.setItem('myFoods', JSON.stringify(foods));
+            renderTags();
+            drawWheel();
         }
 
-        // 一打開網頁先執行一次，之後每秒更新
-        updateClock();
-        setInterval(updateClock, 1000);
+        // 繪製轉盤
+        function drawWheel() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = centerX - 4;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // ===== 2. 計時器功能 =====
-        let timer = null;
-        let seconds = 0;
-        let lapCount = 0;
-
-        const timeDisplay = document.getElementById('time-display');
-        const startBtn = document.getElementById('start-btn');
-        const pauseBtn = document.getElementById('pause-btn');
-        const resetBtn = document.getElementById('reset-btn');
-        const lapsList = document.getElementById('laps-list');
-
-        function formatTime(totalSeconds) {
-            const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
-            const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
-            const secs = String(totalSeconds % 60).padStart(2, '0');
-            return `${hrs}:${mins}:${secs}`;
-        }
-
-        startBtn.addEventListener('click', () => {
-            if (timer !== null) return;
-            timer = setInterval(() => {
-                seconds++;
-                timeDisplay.textContent = formatTime(seconds);
-            }, 1000);
-        });
-
-        pauseBtn.addEventListener('click', () => {
-            if (timer !== null) {
-                clearInterval(timer);
-                timer = null;
-
-                lapCount++;
-                const li = document.createElement('li');
-                li.innerHTML = `<span>紀錄 ${lapCount}</span><span>${formatTime(seconds)}</span>`;
-                lapsList.prepend(li);
+            if (foods.length === 0) {
+                ctx.fillStyle = '#334155';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 20px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('請先新增餐點', centerX, centerY);
+                return;
             }
+
+            const sliceAngle = (Math.PI * 2) / foods.length;
+
+            foods.forEach((food, i) => {
+                const startAngle = currentAngle + i * sliceAngle;
+                const endAngle = startAngle + sliceAngle;
+
+                // 畫扇形
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fill();
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // 寫文字
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 18px sans-serif';
+                ctx.fillText(food, radius - 22, 6);
+                ctx.restore();
+            });
+
+            // 畫中心圓點
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 16, 0, Math.PI * 2);
+            ctx.fillStyle = '#1e293b';
+            ctx.fill();
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        // 渲染下方標籤清單
+        function renderTags() {
+            tagsList.innerHTML = '';
+            foods.forEach((food, index) => {
+                const tag = document.createElement('div');
+                tag.className = 'tag';
+                tag.innerHTML = `<span>${food}</span><button title="刪除" onclick="removeFood(${index})">×</button>`;
+                tagsList.appendChild(tag);
+            });
+        }
+
+        // 新增餐點
+        function addFood() {
+            const val = foodInput.value.trim();
+            if (val && !isSpinning) {
+                foods.push(val);
+                foodInput.value = '';
+                saveAndRender();
+            }
+        }
+
+        // 刪除餐點
+        window.removeFood = function(index) {
+            if (isSpinning) return;
+            foods.splice(index, 1);
+            saveAndRender();
+        };
+
+        addBtn.addEventListener('click', addFood);
+        foodInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') addFood();
         });
 
-        resetBtn.addEventListener('click', () => {
-            clearInterval(timer);
-            timer = null;
-            seconds = 0;
-            lapCount = 0;
-            timeDisplay.textContent = '00:00:00';
-            lapsList.innerHTML = '';
+        // 旋轉動畫
+        spinBtn.addEventListener('click', () => {
+            if (isSpinning || foods.length < 2) {
+                if (foods.length < 2) resultEl.textContent = '至少要有 2 個選項才能轉喔！';
+                return;
+            }
+
+            isSpinning = true;
+            spinBtn.disabled = true;
+            resultEl.textContent = '轉動中...';
+
+            const extraSpins = 5 + Math.random() * 4; // 至少轉 5～9 圈
+            const totalRotation = extraSpins * Math.PI * 2;
+            const duration = 3500; // 動畫持續 3.5 秒
+            const startTime = performance.now();
+            const startAngle = currentAngle;
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // 緩動函數（由快漸慢）
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+
+                currentAngle = startAngle + totalRotation * easeOut;
+                drawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+
+                    // 計算指針（頂部 -90度 / 1.5*PI）指到的項目
+                    const sliceAngle = (Math.PI * 2) / foods.length;
+                    const normalizedAngle = (currentAngle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+                    const pointerAngle = (Math.PI * 1.5 - normalizedAngle + Math.PI * 2) % (Math.PI * 2);
+                    const winnerIndex = Math.floor(pointerAngle / sliceAngle) % foods.length;
+
+                    resultEl.textContent = `今天就吃：${foods[winnerIndex]}！`;
+                }
+            }
+
+            requestAnimationFrame(animate);
         });
+
+        // 初始化
+        saveAndRender();
     </script>
 </body>
 </html>
